@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тренажер Фролова - Программа тренировок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: white;
+            color: #1e3c72;
+        }
+
+        .nav-btn.danger {
+            background: rgba(244, 67, 54, 0.3);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+
+        .nav-btn.danger:hover, .nav-btn.danger.active {
+            background: #f44336;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #81c784);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .phase-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .phase {
+            display: none;
+        }
+
+        .phase.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .info-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .info-text {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px 16px;
+            margin-top: 15px;
+            border-radius: 12px;
+            color: #e65100;
+            font-size: 0.9rem;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .day-card.completed {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0,0,0,0.02);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .day-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .day-check {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: white;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .day-check.completed {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+        }
+
+        .day-body {
+            padding: 20px;
+        }
+
+        .position-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .position-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .pos-s { background: #ffeb3b; }
+        .pos-p-up { background: #ffcc80; }
+        .pos-p-down { background: #ffb74d; }
+        .pos-l { background: #a5d6a7; }
+        .pos-b { background: #ce93d8; }
+
+        .position-text {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .param {
+            text-align: center;
+            padding: 12px 8px;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+
+        .param-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .param-value.water { color: #2196f3; }
+        .param-value.time { color: #ff5722; }
+        .param-value.cycles { color: #9c27b0; }
+
+        .param-label {
+            font-size: 0.7rem;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .breath-cycle {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .breath-cycle strong {
+            color: #1e3c72;
+        }
+
+        .recommendation {
+            background: #e3f2fd;
+            border-radius: 16px;
+            padding: 16px;
+            border-left: 4px solid #2196f3;
+            margin-bottom: 15px;
+        }
+
+        .rec-title {
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .rec-text {
+            color: #444;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-start:hover {
+            background: #45a049;
+        }
+
+        .btn-start:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Timer Modal */
+        .timer-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1e3c72;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .timer-modal.active {
+            display: flex;
+        }
+
+        .timer-header {
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .timer-title {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        .timer-subtitle {
+            opacity: 0.8;
+            font-size: 0.85rem;
+        }
+
+        /* Компактные рекомендации в шапке */
+        .timer-rec-compact {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .timer-rec-text-small {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.8rem;
+            line-height: 1.4;
+            text-align: center;
+            margin: 0;
+        }
+
+        .timer-rec-tech {
+            color: #81c784;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .timer-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 10px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .timer-phase {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timer-phase.inhale { color: #4caf50; }
+        .timer-phase.pause { color: #ff9800; }
+        .timer-phase.exhale { color: #2196f3; }
+
+        .breath-circle-container {
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px 0;
+            flex-shrink: 0;
+        }
+
+        .breath-circle {
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 50px rgba(255,255,255,0.3);
+            will-change: transform;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Анимации дыхания */
+        @keyframes inhaleAnimation {
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1.8); }
+        }
+
+        @keyframes exhaleAnimation {
+            0% { transform: scale(1.8); }
+            100% { transform: scale(0.8); }
+        }
+
+        .breath-circle.inhale-animation {
+            animation: inhaleAnimation var(--breath-duration) linear forwards;
+        }
+
+        .breath-circle.exhale-animation {
+            animation: exhaleAnimation var(--breath-duration) linear forwards;
+        }
+
+        .timer-count {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin: 15px 0 10px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3);
+            flex-shrink: 0;
+        }
+
+        .timer-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .timer-stat {
+            font-size: 1rem;
+            opacity: 0.9;
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            white-space: nowrap;
+        }
+
+        .timer-controls {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .timer-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .timer-btn.stop {
+            background: #f44336;
+            color: white;
+        }
+
+        /* Methodology Section */
+        .method-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .method-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .method-block {
+            margin-bottom: 25px;
+        }
+
+        .method-block h3 {
+            color: #1976d2;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .method-block p, .method-block li {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .method-block ul {
+            margin-left: 20px;
+        }
+
+        .method-block strong {
+            color: #1e3c72;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #4caf50;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 2000;
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Confirmation Modal */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            margin: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .confirm-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #d32f2f;
+            margin-bottom: 15px;
+        }
+
+        .confirm-text {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .confirm-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .confirm-btn.cancel {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .confirm-btn.cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .confirm-btn.confirm {
+            background: #f44336;
+            color: white;
+        }
+
+        .confirm-btn.confirm:hover {
+            background: #d32f2f;
+        }
+
+        @media (max-width: 600px) {
+            .params-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .timer-count {
+                font-size: 3rem;
+            }
+            .breath-circle-container {
+                width: 240px;
+                height: 240px;
+            }
+            .breath-circle {
+                width: 120px;
+                height: 120px;
+                font-size: 1.1rem;
+            }
+            .timer-phase {
+                font-size: 1.8rem;
+                margin-bottom: 10px;
+            }
+            .timer-stat {
+                font-size: 0.9rem;
+                padding: 5px 12px;
+            }
+            .timer-stats {
+                gap: 8px;
+            }
+            .timer-header {
+                padding: 12px 15px;
+            }
+            .timer-title {
+                font-size: 1.1rem;
+            }
+            .timer-subtitle {
+                font-size: 0.8rem;
+            }
+            .timer-rec-compact {
+                padding: 8px 15px;
+            }
+            .timer-rec-tech {
+                font-size: 0.7rem;
+            }
+            .timer-rec-text-small {
+                font-size: 0.75rem;
+            }
+            .timer-controls {
+                padding: 15px;
+            }
+            .timer-btn {
+                padding: 14px;
+                font-size: 1rem;
+            }
+            .top-nav {
+                gap: 8px;
+            }
+            .nav-btn {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏃‍♂️ Тренажер Фролова</h1>
+        <p class="subtitle">Программа тренировок TDI-01</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="top-nav">
+            <button class="nav-btn active" data-section="training" onclick="showSection('training', this)">📅 Тренировки</button>
+            <button class="nav-btn" data-section="method" onclick="showSection('method', this)">📖 Методика</button>
+            <button class="nav-btn danger" onclick="showResetConfirm()">🔄 Сброс</button>
+        </div>
+
+        <!-- Training Section -->
+        <div id="training-section" class="section">
+            <div class="phase-nav">
+                <button class="nav-btn active" onclick="showPhase(1)">📚 Этап 1</button>
+                <button class="nav-btn" onclick="showPhase(2)">🎯 Этап 2</button>
+                <button class="nav-btn" onclick="showPhase(3)">🏆 Этап 3</button>
+            </div>
+
+            <!-- Phase 1 -->
+            <div class="phase active" id="phase1">
+                <div class="stats" id="stats1"></div>
+                <div class="info-card">
+                    <div class="info-title">Этап 1: Адаптация (Дни 1-60)</div>
+                    <div class="info-text">Освоение диафрагмального дыхания. Только положение сидя.</div>
+                    <div class="warning">⚠️ Вдох 2-3с → Пауза 3с → Выдох плавный. Всё через тренажер!</div>
+                </div>
+                <div id="list1"></div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div class="phase" id="phase2">
+                <div class="stats" id="stats2"></div>
+                <div class="info-card">
+                    <div class="info-title">Этап 2: Укрепление (Дни 61-120)</div>
+                    <div class="info-text">Добавление положения полулежа. Увеличение сопротивления воды.</div>
+                    <div class="warning">⚠️ В этом этапе чередуются положения: сидя, полулежа головой вверх и полулежа головой вниз.</div>
+                </div>
+                <div id="list2"></div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div class="phase" id="phase3">
+                <div class="stats" id="stats3"></div>
+                <div class="info-card">
+                    <div class="info-title">Этап 3: Интенсивный (Дни 121-180)</div>
+                    <div class="info-text">Все положения: сидя, полулежа (вверх/вниз), лежа на спине, на боку. Максимальная нагрузка.</div>
+                    <div class="warning">⚠️ Вода до 30 мл, выдох до 30 сек. Контролируйте пульс!</div>
+                </div>
+                <div id="list3"></div>
+            </div>
+        </div>
+
+        <!-- Methodology Section -->
+        <div id="method-section" class="section" style="display: none;">
+            <div class="method-section">
+                <div class="method-title">📋 Методика тренажера Фролова TDI-01</div>
+                
+                <div class="method-block">
+                    <h3>🫁 Цикл дыхания</h3>
+                    <p><strong>Вдох (2-3 секунды):</strong> Через тренажер (мундштук) — воздух проходит через воду в камере. Живот выпячивается вперёд, грудная клетка неподвижна.</p>
+                    <p><strong>Пауза (3-4 секунды):</strong> Задержка с закрытым мундштуком. Воздух находится в лёгких. Диафрагма расслаблена.</p>
+                    <p><strong>Выдох (3-30 секунд):</strong> В тренажер (через воду) — медленный, плавный, равномерный. Живот втягивается к позвоночнику.</p>
+                </div>
+
+                <div class="method-block">
+                    <h3>🔬 Принцип работы и лечебный эффект</h3>
+                    <p><strong>Как это работает:</strong> Тренажер создает кратковременную гипоксию (недостаток кислорода) и гиперкапнию (повышение углекислого газа) во вдыхаемом воздухе. Это мобилизует внутренние силы организма, улучшает микроциркуляцию крови и активизирует клеточное дыхание.</p>
+                    <p><strong>Основные эффекты:</strong></p>
+                    <ul>
+                        <li>Нормализация обмена веществ на фоне повышения уровня углекислого газа</li>
+                        <li>Активизация эндогенного дыхания — клетки начинают эффективнее использовать кислород</li>
+                        <li>Очищение организма от токсинов и шлаков</li>
+                        <li>Повышение давления в легких на 20 мм, что улучшает насыщение крови кислородом</li>
+                        <li>Укрепление иммунитета и снижение количества разрушенных клеток крови</li>
+                    </ul>
+                </div>
+
+                <div class="method-block">
+                    <h3>💊 От чего лечит методика Фролова</h3>
+                    <p><strong>Заболевания органов дыхания:</strong> хронический бронхит, бронхиальная астма, эмфизема легких, пневмосклероз, очаговый туберкулез легких, частые ОРВИ, пневмонии.</p>
+                    <p><strong>Сердечно-сосудистые заболевания:</strong> ишемическая болезнь сердца, гипертоническая болезнь (1-й и 2-й стадии), атеросклероз, аритмия, постинсультные состояния, вегето-сосудистая дистония.</p>
+                    <p><strong>Другие системы организма:</strong></p>
+                    <ul>
+                        <li><strong>Нервная система:</strong> неврозы, бессонница, астенический синдром, нарушение психоэмоционального фона</li>
+                        <li><strong>Эндокринная система:</strong> сахарный диабет, заболевания щитовидной железы, патологический климакс</li>
+                        <li><strong>Опорно-двигательный аппарат:</strong> остеохондроз</li>
+                        <li><strong>Пищеварительная система:</strong> заболевания ЖКТ</li>
+                        <li><strong>Мочеполовая система:</strong> заболевания почек и репродуктивных органов</li>
+                    </ul>
+                    <p>Также тренажер эффективен для восстановления после инсульта, хирургических вмешательств, при низком иммунитете и для повышения физической выносливости.</p>
+                </div>
+
+                <div class="method-block">
+                    <h3>⚠️ Противопоказания</h3>
+                    <p><strong>Абсолютные противопоказания:</strong></p>
+                    <ul>
+                        <li><strong>Острые состояния:</strong> острые соматические и инфекционные заболевания, гипертонический криз</li>
+                        <li><strong>Хронические заболевания в стадии обострения и декомпенсации</strong></li>
+                        <li><strong>Дыхательная недостаточность</strong> выше II степени, сопровождающаяся выраженной гипоксемией</li>
+                        <li><strong>Сердечно-сосудистая недостаточность</strong> II А стадии</li>
+                        <li><strong>Легочные кровотечения и кровохарканье</strong> (в том числе рецидивирующие)</li>
+                        <li><strong>Онкологические заболевания</strong> (доброкачественные и злокачественные опухоли в острой форме)</li>
+                        <li><strong>Наличие имплантированного кардиостимулятора</strong> и донорских органов</li>
+                    </ul>
+                    <p><strong>Особые случаи:</strong></p>
+                    <ul>
+                        <li><strong>После инсульта:</strong> занятия возможны только через 14 дней после приступа и при положительной динамике</li>
+                        <li><strong>После инфаркта:</strong> не ранее чем через 6 месяцев</li>
+                        <li><strong>Детский возраст:</strong> менее 6 лет</li>
+                    </ul>
+                    <div class="warning" style="margin-top: 15px;">
+                        ⚠️ <strong>Важно:</strong> Наличие противопоказаний определяет врач-специалист (онколог, пульмонолог, кардиолог, терапевт). Пациенты с имплантатами и трансплантатами должны обязательно согласовать применение тренажера с лечащим врачом.
+                    </div>
+                </div>
+
+                <div class="method-block">
+                    <h3>📊 Принципы метода</h3>
+                    <ul>
+                        <li><strong>Диафрагмальное дыхание:</strong> Работает только диафрагма, грудная клетка неподвижна</li>
+                        <li><strong>Соотношение фаз:</strong> Выдох в 2-3 раза длиннее вдоха</li>
+                        <li><strong>Порционный выдох:</strong> Разбиение на сегменты по 3-5 секунд с паузами 2-3 секунды</li>
+                        <li><strong>Сопротивление воды:</strong> Создаёт нагрузку на дыхательные мышцы</li>
+                        <li><strong>Прогрессивная нагрузка:</strong> Постепенное увеличение воды и времени выдоха</li>
+                    </ul>
+                </div>
+
+                <div class="method-block">
+                    <h3>📈 Этапы тренировок</h3>
+                    <p><strong>Этап 1 (1-60 дней):</strong> Только сидя, вода 8-12 мл, выдох 3-8 сек, 5-10 минут</p>
+                    <p><strong>Этап 2 (61-120 дней):</strong> Чередование положений: сидя, полулежа головой вверх, полулежа головой вниз, вода 14-20 мл, выдох 8-15 сек, 10-15 минут</p>
+                    <p><strong>Этап 3 (121-180 дней):</strong> Все положения (сидя, полулежа вверх/вниз, лежа на спине, на боку), вода 22-30 мл, выдох 15-30 сек, 15-20 минут</p>
+                </div>
+
+                <div class="method-block">
+                    <h3>⚠️ Меры предосторожности</h3>
+                    <ul>
+                        <li>Занимайтесь за 2-3 часа до или после еды</li>
+                        <li>Пульс не должен увеличиться более чем на 20 ударов/мин от нормы</li>
+                        <li>При головокружении или дискомфорте — уменьшите количество воды или время тренировки</li>
+                        <li>Дыхание должно быть комфортным, без напряжения мышц</li>
+                        <li>Не задерживайте дыхание слишком долго — следуйте таймеру</li>
+                        <li>При неправильном выполнении возможны головокружения, ухудшение дыхания, чувство скованности в грудной клетке</li>
+                    </ul>
+                </div>
+
+                <div class="method-block">
+                    <h3>🔗 Источники</h3>
+                    <p><a href="https://lotos-frolov.ru/stati/nauchnye-stati/trenazher-frolova-tdi-01-osnovy-metoda.html" target="_blank">lotos-frolov.ru — Основы метода</a></p>
+                    <p><a href="http://lib.sportedu.ru/Press/TPPEVS/2010N3/p37-40.htm" target="_blank">lib.sportedu.ru — Научные исследования</a></p>
+                    <p><a href="https://medcentrls.ru/articles/lekarstva/1986-dykhatelnyj-trenazher-frolova-pokazaniya.html" target="_blank">medcentrls.ru — Показания и противопоказания</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-box">
+            <div class="confirm-title">⚠️ Сбросить прогресс?</div>
+            <div class="confirm-text">Все отмеченные тренировки будут удалены. Это действие нельзя отменить.</div>
+            <div class="confirm-buttons">
+                <button class="confirm-btn cancel" onclick="hideResetConfirm()">Отмена</button>
+                <button class="confirm-btn confirm" onclick="confirmReset()">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Modal -->
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-header">
+            <div class="timer-title">Тренировка</div>
+            <div class="timer-subtitle" id="timerDayInfo">День 1</div>
+        </div>
+        
+        <!-- Компактные рекомендации в шапке -->
+        <div class="timer-rec-compact">
+            <div class="timer-rec-tech" id="timerRecTech">Техника дыхания</div>
+            <div class="timer-rec-text-small" id="timerRecText">Загрузка...</div>
+        </div>
+        
+        <div class="timer-display">
+            <div class="timer-phase" id="timerPhase">ВДОХ</div>
+            <div class="breath-circle-container">
+                <div class="breath-circle" id="breathCircle">ВДОХ</div>
+            </div>
+            <div class="timer-count" id="timerCount">3</div>
+            <div class="timer-stats">
+                <div class="timer-stat" id="timerCycles">Циклов: 10</div>
+                <div class="timer-stat" id="timerTotalTime">Осталось: 5:00</div>
+            </div>
+        </div>
+        
+        <div class="timer-controls">
+            <button class="timer-btn stop" onclick="stopTimer()">⏹ Стоп</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA =====
+        const data = [];
+        
+        const posInfo = {
+            'с': { name: 'Сидя', icon: '🪑', class: 'pos-s' },
+            'п↑': { name: 'Полулежа (голова вверх)', icon: '🛋️', class: 'pos-p-up' },
+            'п↓': { name: 'Полулежа (голова вниз)', icon: '📐', class: 'pos-p-down' },
+            'л': { name: 'Лежа на спине', icon: '🛏️', class: 'pos-l' },
+            'б': { name: 'Лежа на боку', icon: '↔️', class: 'pos-b' }
+        };
+        
+        // Phase 1: Days 1-60
+        for (let d = 1; d <= 60; d++) {
+            const w = Math.ceil(d / 7);
+            const c = Math.ceil(w / 3);
+            let water, exhaleBase, time, tech, rec;
+            
+            if (c === 1) {
+                water = 8; 
+                exhaleBase = 3; 
+                time = 5;
+                tech = 'Непрерывный выдох';
+                rec = 'Научитесь делать плавный выдох без рывков. Пузырьки должны идти равномерно.';
+            } else if (c === 2) {
+                water = 10; 
+                exhaleBase = 5; 
+                time = 7;
+                tech = 'Порционный выдох (3-4 сегмента)';
+                rec = 'Разбивайте выдох на сегменты по 3-4 секунды с короткими паузами.';
+            } else {
+                water = 12; 
+                exhaleBase = 7; 
+                time = 10;
+                tech = 'Порционный выдох (4-5 сегментов)';
+                rec = 'Увеличивайте количество порций. Следите за пульсом — не более +20 ударов.';
+            }
+            
+            const exhale = exhaleBase + Math.floor((w - 1) % 3);
+            const inhale = w <= 4 ? 2 : 3;
+            const pause = 3;
+            const cycleTime = inhale + pause + exhale;
+            const cycles = Math.floor((time * 60) / cycleTime);
+            
+            data.push({
+                day: d,
+                phase: 1,
+                posCode: 'с',
+                water, inhale, pause, exhale, cycles, time, tech, rec,
+                cycleTime
+            });
+        }
+        
+        // Phase 2: Days 61-120
+        for (let d = 61; d <= 120; d++) {
+            const dayInPhase = d - 60;
+            const w = Math.ceil(dayInPhase / 7);
+            const c = Math.ceil(w / 3);
+            let water, exhaleBase, time, posCode, rec;
+            
+            if (w <= 2) {
+                posCode = 'с';
+                rec = 'Начало этапа 2. Положение сидя, адаптация к увеличенной нагрузке.';
+            } else if (w <= 4) {
+                posCode = (w % 2 === 1) ? 'п↑' : 'с';
+                rec = posCode === 'п↑' 
+                    ? 'Положение полулежа головой вверх. Следите за комфортом.' 
+                    : 'Возвращаемся к положению сидя для сравнения нагрузки.';
+            } else if (w <= 6) {
+                posCode = (w % 2 === 1) ? 'п↑' : 'п↓';
+                rec = posCode === 'п↑' 
+                    ? 'Полулежа головой вверх - щадящий режим.' 
+                    : 'Полулежа головой вниз - усиленная нагрузка на нижнюю часть легких.';
+            } else {
+                const posIndex = (w - 7) % 3;
+                posCode = ['с', 'п↑', 'п↓'][posIndex];
+                const recs = {
+                    'с': 'Сидя - базовое положение для контроля техники.',
+                    'п↑': 'Полулежа головой вверх - подготовка к этапу 3.',
+                    'п↓': 'Полулежа головой вниз - максимальная нагрузка этапа 2.'
+                };
+                rec = recs[posCode];
+            }
+            
+            if (c === 1) {
+                water = 14; exhaleBase = 8; time = 10;
+            } else if (c === 2) {
+                water = 17; exhaleBase = 10; time = 12;
+            } else {
+                water = 20; exhaleBase = 12; time = 15;
+            }
+            
+            const inhale = 3, pause = 3;
+            const exhale = exhaleBase + Math.floor((w - 1) % 3);
+            const cycleTime = inhale + pause + exhale;
+            const cycles = Math.floor((time * 60) / cycleTime);
+            
+            data.push({
+                day: d,
+                phase: 2,
+                posCode,
+                water, inhale, pause, exhale, cycles, time,
+                tech: `Порционный выдох (${Math.ceil(exhale/3)} сегментов)`, rec,
+                cycleTime
+            });
+        }
+        
+        // Phase 3: Days 121-180
+        for (let d = 121; d <= 180; d++) {
+            const dayInPhase = d - 120;
+            const w = Math.ceil(dayInPhase / 7);
+            const c = Math.ceil(w / 3);
+            let water, exhaleBase, time, rec;
+            
+            const positions = ['с', 'п↑', 'п↓', 'л', 'б'];
+            const posCode = positions[(w - 1) % 5];
+            
+            const positionNames = {
+                'с': 'Сидя - базовое положение',
+                'п↑': 'Полулежа головой вверх - комфортный режим',
+                'п↓': 'Полулежа головой вниз - интенсивная нагрузка',
+                'л': 'Лежа на спине - максимальное расслабление',
+                'б': 'Лежа на боку - асимметричная нагрузка'
+            };
+            
+            if (c === 1) {
+                water = 22; exhaleBase = 15; time = 15;
+                rec = `Начало интенсивной фазы. ${positionNames[posCode]}. Фокус на глубине и плавности выдоха.`;
+            } else if (c === 2) {
+                water = 26; exhaleBase = 19; time = 18;
+                rec = `Пиковая нагрузка. ${positionNames[posCode]}.`;
+            } else {
+                water = 30; exhaleBase = 23; time = 20;
+                rec = `Максимальная программа. ${positionNames[posCode]}. Выдох до 30 секунд с 30 мл воды.`;
+            }
+            
+            const inhale = 3, pause = 4;
+            const exhale = exhaleBase + Math.floor((w - 1) % 3) * 2;
+            const cycleTime = inhale + pause + exhale;
+            const cycles = Math.floor((time * 60) / cycleTime);
+            
+            data.push({
+                day: d,
+                phase: 3,
+                posCode,
+                water, inhale, pause, exhale, cycles, time,
+                tech: `${posInfo[posCode].name}, порционный выдох`, rec,
+                cycleTime
+            });
+        }
+
+        // ===== STATE =====
+        let completed = [];
+        let currentTimer = null;
+        let timerDay = null;
+        let timerStartTime = null;
+        let timerPausedTime = null;
+        let expectedEndTime = null;
+        let wakeLock = null;
+        
+        function load() {
+            try {
+                const saved = localStorage.getItem('frolov_progress');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        completed = parsed.filter(d => Number.isInteger(d) && d >= 1 && d <= 180);
+                    }
+                }
+            } catch(e) {
+                console.error('Failed to load progress:', e);
+                completed = [];
+            }
+        }
+        
+        function save() {
+            try {
+                localStorage.setItem('frolov_progress', JSON.stringify(completed));
+            } catch(e) {
+                console.error('Failed to save progress:', e);
+            }
+        }
+
+        // ===== RENDER =====
+        function render() {
+            [1, 2, 3].forEach(renderPhase);
+            updateProgress();
+        }
+
+        function renderPhase(phaseNum) {
+            const phaseData = data.filter(d => d.phase === phaseNum);
+            const container = document.getElementById(`list${phaseNum}`);
+            const stats = document.getElementById(`stats${phaseNum}`);
+            
+            const done = phaseData.filter(d => completed.includes(d.day)).length;
+            const total = phaseData.length;
+            const percent = Math.round((done / total) * 100);
+            const minutes = phaseData.reduce((a, d) => a + d.time, 0);
+            
+            stats.innerHTML = `
+                <div class="stat-box"><div class="stat-value">${done}/${total}</div><div class="stat-label">Дней</div></div>
+                <div class="stat-box"><div class="stat-value">${percent}%</div><div class="stat-label">Выполнено</div></div>
+                <div class="stat-box"><div class="stat-value">${minutes}</div><div class="stat-label">Минут</div></div>
+            `;
+            
+            container.innerHTML = phaseData.map(d => {
+                const pos = posInfo[d.posCode];
+                const isDone = completed.includes(d.day);
+                
+                return `
+                <div class="day-card ${isDone ? 'completed' : ''}" id="day-${d.day}">
+                    <div class="day-header">
+                        <div class="day-title">День ${d.day}</div>
+                        <div class="day-check ${isDone ? 'completed' : ''}" onclick="toggleDay(${d.day})">
+                            ${isDone ? '✓' : ''}
+                        </div>
+                    </div>
+                    <div class="day-body">
+                        <div class="position-row">
+                            <div class="position-icon ${pos.class}">${pos.icon}</div>
+                            <div class="position-text">${pos.name}</div>
+                        </div>
+                        <div class="params-grid">
+                            <div class="param">
+                                <div class="param-value water">${d.water} мл</div>
+                                <div class="param-label">Вода</div>
+                            </div>
+                            <div class="param">
+                                <div class="param-value">${d.inhale}с</div>
+                                <div class="param-label">Вдох</div>
+                            </div>
+                            <div class="param">
+                                <div class="param-value time">${d.exhale}с</div>
+                                <div class="param-label">Выдох</div>
+                            </div>
+                        </div>
+                        <div class="breath-cycle">
+                            ${d.inhale}с вдох → ${d.pause}с пауза → ${d.exhale}с выдох = ${d.cycles} циклов
+                        </div>
+                        <div class="recommendation">
+                            <div class="rec-title">${d.tech}</div>
+                            <div class="rec-text">${d.rec}</div>
+                        </div>
+                        <button class="btn-start" onclick="startTraining(${d.day})" ${isDone ? 'disabled' : ''}>
+                            ▶️ Начать тренировку
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleDay(day) {
+            const idx = completed.indexOf(day);
+            if (idx > -1) {
+                completed.splice(idx, 1);
+            } else {
+                completed.push(day);
+            }
+            save();
+            render();
+        }
+
+        function updateProgress() {
+            const pct = (completed.length / 180) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+        }
+
+        function showPhase(n) {
+            document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.phase-nav .nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`phase${n}`).classList.add('active');
+            document.querySelectorAll('.phase-nav .nav-btn')[n-1].classList.add('active');
+        }
+
+        function showSection(section, btnElement) {
+            document.querySelectorAll('.top-nav .nav-btn').forEach(b => b.classList.remove('active'));
+            if (btnElement) {
+                btnElement.classList.add('active');
+            }
+            
+            if (section === 'training') {
+                document.getElementById('training-section').style.display = 'block';
+                document.getElementById('method-section').style.display = 'none';
+            } else {
+                document.getElementById('training-section').style.display = 'none';
+                document.getElementById('method-section').style.display = 'block';
+            }
+        }
+
+        // ===== RESET CONFIRMATION =====
+        function showResetConfirm() {
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function hideResetConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        function confirmReset() {
+            completed = [];
+            save();
+            render();
+            hideResetConfirm();
+            showToast('Прогресс сброшен');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===== WAKE LOCK =====
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        console.log('Wake Lock released');
+                    });
+                } catch (err) {
+                    console.error('Wake Lock error:', err);
+                }
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
+
+        // ===== TIMER =====
+        function startTraining(day) {
+            const dayData = data.find(d => d.day === day);
+            if (!dayData) return;
+            
+            timerDay = day;
+            const modal = document.getElementById('timerModal');
+            document.getElementById('timerDayInfo').textContent = `День ${day} • ${posInfo[dayData.posCode].name}`;
+            
+            // Заполняем компактные рекомендации
+            document.getElementById('timerRecTech').textContent = dayData.tech;
+            document.getElementById('timerRecText').textContent = dayData.rec;
+            
+            modal.classList.add('active');
+            requestWakeLock();
+            runTimer(dayData);
+        }
+
+        function runTimer(dayData) {
+            const circle = document.getElementById('breathCircle');
+            const phaseEl = document.getElementById('timerPhase');
+            const countEl = document.getElementById('timerCount');
+            const cyclesEl = document.getElementById('timerCycles');
+            const timeEl = document.getElementById('timerTotalTime');
+            
+            let cyclesLeft = dayData.cycles;
+            let currentPhase = 'inhale';
+            let phaseStartTime = Date.now();
+            let currentPhaseDuration = dayData.inhale * 1000;
+            
+            const totalTrainingTime = dayData.cycles * dayData.cycleTime * 1000;
+            timerStartTime = Date.now();
+            expectedEndTime = timerStartTime + totalTrainingTime;
+            
+            const phases = {
+                inhale: { name: 'ВДОХ', duration: dayData.inhale * 1000, next: 'pause', class: 'inhale' },
+                pause: { name: 'ПАУЗА', duration: dayData.pause * 1000, next: 'exhale', class: 'pause' },
+                exhale: { name: 'ВЫДОХ', duration: dayData.exhale * 1000, next: 'inhale', class: 'exhale' }
+            };
+            
+            updatePhase('inhale');
+            
+            let animationId;
+            
+            function tick() {
+                const now = Date.now();
+                const elapsed = now - phaseStartTime;
+                const remaining = Math.max(0, Math.ceil((currentPhaseDuration - elapsed) / 1000));
+                
+                countEl.textContent = remaining;
+                
+                const totalRemaining = Math.max(0, expectedEndTime - now);
+                const minutes = Math.floor(totalRemaining / 60000);
+                const seconds = Math.floor((totalRemaining % 60000) / 1000);
+                timeEl.textContent = `Осталось: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (elapsed >= currentPhaseDuration) {
+                    const nextPhaseName = phases[currentPhase].next;
+                    
+                    if (currentPhase === 'exhale') {
+                        cyclesLeft--;
+                        cyclesEl.textContent = `Циклов: ${cyclesLeft}`;
+                        
+                        if (cyclesLeft <= 0) {
+                            finishTraining();
+                            return;
+                        }
+                    }
+                    
+                    updatePhase(nextPhaseName);
+                }
+                
+                animationId = requestAnimationFrame(tick);
+            }
+            
+            function updatePhase(phaseName) {
+                currentPhase = phaseName;
+                const phase = phases[phaseName];
+                phaseStartTime = Date.now();
+                currentPhaseDuration = phase.duration;
+                
+                phaseEl.textContent = phase.name;
+                phaseEl.className = 'timer-phase ' + phase.class;
+                circle.textContent = phase.name;
+                
+                circle.classList.remove('inhale-animation', 'exhale-animation');
+                
+                if (phaseName === 'inhale') {
+                    circle.style.setProperty('--breath-duration', `${dayData.inhale}s`);
+                    void circle.offsetWidth;
+                    circle.classList.add('inhale-animation');
+                } else if (phaseName === 'exhale') {
+                    circle.style.setProperty('--breath-duration', `${dayData.exhale}s`);
+                    void circle.offsetWidth;
+                    circle.classList.add('exhale-animation');
+                } else {
+                    circle.style.transform = 'scale(1.8)';
+                }
+            }
+            
+            currentTimer = {
+                stop: () => {
+                    cancelAnimationFrame(animationId);
+                }
+            };
+            
+            tick();
+            
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            
+            function handleVisibilityChange() {
+                if (document.hidden) {
+                    timerPausedTime = Date.now();
+                } else {
+                    if (timerPausedTime) {
+                        const pauseDuration = Date.now() - timerPausedTime;
+                        phaseStartTime += pauseDuration;
+                        expectedEndTime += pauseDuration;
+                        timerPausedTime = null;
+                    }
+                }
+            }
+            
+            currentTimer.visibilityHandler = handleVisibilityChange;
+        }
+
+        function stopTimer() {
+            if (currentTimer) {
+                currentTimer.stop();
+                if (currentTimer.visibilityHandler) {
+                    document.removeEventListener('visibilitychange', currentTimer.visibilityHandler);
+                }
+                currentTimer = null;
+            }
+            
+            releaseWakeLock();
+            
+            const circle = document.getElementById('breathCircle');
+            circle.classList.remove('inhale-animation', 'exhale-animation');
+            circle.style.transform = '';
+            
+            document.getElementById('timerModal').classList.remove('active');
+            timerDay = null;
+        }
+
+        function finishTraining() {
+            stopTimer();
+            
+            if (timerDay && !completed.includes(timerDay)) {
+                completed.push(timerDay);
+                save();
+                render();
+                showToast(`✅ Тренировка дня ${timerDay} завершена!`);
+            }
+            
+            timerDay = null;
+        }
+
+        // ===== INIT =====
+        load();
+        render();
+    </script>
+</body>
+</html>

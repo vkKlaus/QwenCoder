@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+<title>Метод Вим Хофа - Программа тренировок</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+background: linear-gradient(135deg, #1e3a5f 0%, #0f4c5c 100%);
+min-height: 100vh;
+color: #333;
+padding: 20px;
+font-size: 14px;
+-webkit-font-smoothing: antialiased;
+}
+.container {
+max-width: 800px;
+margin: 0 auto;
+}
+h1 {
+text-align: center;
+color: white;
+font-size: 1.8rem;
+margin-bottom: 5px;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+.subtitle {
+text-align: center;
+color: rgba(255,255,255,0.9);
+margin-bottom: 20px;
+font-size: 0.9rem;
+}
+.top-nav {
+display: flex;
+justify-content: center;
+gap: 10px;
+margin-bottom: 20px;
+flex-wrap: wrap;
+align-items: center;
+}
+.nav-btn {
+padding: 10px 20px;
+border: none;
+border-radius: 20px;
+background: rgba(255,255,255,0.2);
+color: white;
+font-size: 0.85rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active {
+background: white;
+color: #1e3a5f;
+}
+.nav-btn.reset {
+background: rgba(244, 67, 54, 0.8);
+}
+.nav-btn.reset:hover {
+background: #f44336;
+}
+.progress-bar {
+width: 100%;
+height: 8px;
+background: rgba(255,255,255,0.2);
+border-radius: 4px;
+margin-bottom: 20px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, #4ecdc4, #45b7d1);
+border-radius: 4px;
+width: 0%;
+transition: width 0.3s;
+}
+.phase-nav {
+display: flex;
+gap: 10px;
+margin-bottom: 20px;
+flex-wrap: wrap;
+justify-content: center;
+}
+.phase {
+display: none;
+}
+.phase.active {
+display: block;
+animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.stats {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 15px;
+margin-bottom: 20px;
+}
+.stat-box {
+background: rgba(255,255,255,0.95);
+border-radius: 16px;
+padding: 15px;
+text-align: center;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.stat-value {
+font-size: 1.8rem;
+font-weight: 700;
+color: #1e3a5f;
+}
+.stat-label {
+font-size: 0.75rem;
+color: #666;
+text-transform: uppercase;
+}
+.info-card {
+background: rgba(255,255,255,0.95);
+border-radius: 20px;
+padding: 20px;
+margin-bottom: 20px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.info-title {
+font-size: 1.3rem;
+font-weight: 700;
+color: #1e3a5f;
+margin-bottom: 10px;
+}
+.info-text {
+color: #666;
+line-height: 1.6;
+}
+.warning {
+background: #fff3e0;
+border-left: 4px solid #ff9800;
+padding: 12px 16px;
+margin-top: 15px;
+margin-bottom: 20px;
+border-radius: 12px;
+color: #e65100;
+font-size: 0.9rem;
+}
+.safety-warning {
+background: #ffebee;
+border-left: 4px solid #f44336;
+padding: 12px 16px;
+margin-bottom: 20px;
+border-radius: 12px;
+color: #b71c1c;
+font-size: 0.9rem;
+font-weight: 500;
+}
+.day-card {
+background: white;
+border-radius: 20px;
+margin-bottom: 15px;
+overflow: hidden;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.day-card.completed {
+background: #e8f5e9;
+border: 2px solid #4caf50;
+}
+.day-card.completed-training {
+background: #fff8e1;
+border: 2px solid #ffc107;
+}
+.day-card.completed-shower {
+background: #e3f2fd;
+border: 2px solid #2196f3;
+}
+.day-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 16px 20px;
+background: rgba(0,0,0,0.02);
+border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.day-title {
+font-size: 1.2rem;
+font-weight: 700;
+color: #1e3a5f;
+}
+.day-status {
+display: flex;
+gap: 8px;
+align-items: center;
+}
+.status-badge {
+padding: 6px 12px;
+border-radius: 16px;
+font-size: 0.75rem;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.status-badge.pending {
+background: #f5f5f5;
+color: #666;
+}
+.status-badge.done-training {
+background: #ffc107;
+color: white;
+}
+.status-badge.done-shower {
+background: #2196f3;
+color: white;
+}
+.status-badge.done-full {
+background: #4caf50;
+color: white;
+}
+.day-body {
+padding: 20px;
+}
+.exercise-icon {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 15px;
+}
+.icon-box {
+width: 50px;
+height: 50px;
+border-radius: 12px;
+background: #e0f2fe;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.5rem;
+flex-shrink: 0;
+}
+.exercise-name {
+font-weight: 600;
+color: #333;
+font-size: 1rem;
+}
+.params-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+margin-bottom: 15px;
+}
+.param {
+text-align: center;
+padding: 10px 4px;
+background: #f5f5f5;
+border-radius: 12px;
+}
+.param-value {
+font-size: 1rem;
+font-weight: 700;
+color: #333;
+}
+.param-value.breaths { color: #2196f3; }
+.param-value.hold { color: #ff5722; }
+.param-value.squats { color: #9c27b0; }
+.param-label {
+font-size: 0.65rem;
+color: #666;
+text-transform: uppercase;
+margin-top: 2px;
+}
+.shower-param {
+grid-column: 1 / -1;
+text-align: left;
+padding: 12px 16px;
+}
+.shower-param .param-value {
+font-size: 1.1rem;
+color: #2196f3;
+}
+.hold-breakdown {
+background: #e8f4fd;
+border-radius: 12px;
+padding: 12px;
+margin-bottom: 15px;
+font-size: 0.95rem;
+color: #0369a1;
+text-align: center;
+}
+.hold-breakdown strong {
+color: #1e3a5f;
+}
+.exercise-desc {
+background: #f5f5f5;
+border-radius: 12px;
+padding: 15px;
+margin-bottom: 15px;
+font-size: 0.95rem;
+color: #666;
+}
+.exercise-desc strong {
+color: #1e3a5f;
+}
+.tip {
+background: #e0f2fe;
+border-radius: 16px;
+padding: 16px;
+border-left: 4px solid #0284c7;
+margin-bottom: 15px;
+}
+.tip-title {
+font-weight: 700;
+color: #0369a1;
+margin-bottom: 8px;
+}
+.tip-text {
+color: #444;
+line-height: 1.6;
+font-size: 0.9rem;
+}
+.btn-row {
+display: flex;
+gap: 10px;
+margin-bottom: 15px;
+}
+.btn-start {
+flex: 2;
+padding: 16px;
+background: #4ecdc4;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 1.1rem;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: all 0.2s;
+user-select: none;
+}
+.btn-start:hover:not(:disabled) {
+background: #45b7d1;
+transform: translateY(-2px);
+}
+.btn-start:disabled {
+background: #ccc;
+cursor: not-allowed;
+transform: none;
+}
+.btn-start.cold {
+background: #2196f3;
+}
+.btn-start.cold:hover:not(:disabled) {
+background: #1976d2;
+}
+.btn-complete {
+flex: 1;
+padding: 16px;
+background: #81c784;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 0.9rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s;
+user-select: none;
+}
+.btn-complete:hover {
+background: #66bb6a;
+transform: translateY(-2px);
+}
+.btn-complete:disabled {
+background: #ccc;
+cursor: not-allowed;
+transform: none;
+}
+/* Timer Modal */
+.timer-modal {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: #1e3a5f;
+z-index: 1000;
+flex-direction: column;
+}
+.timer-modal.active {
+display: flex;
+}
+.timer-header {
+padding: 20px;
+text-align: center;
+color: white;
+}
+.timer-title {
+font-size: 1.5rem;
+margin-bottom: 5px;
+}
+.timer-subtitle {
+opacity: 0.8;
+font-size: 0.9rem;
+}
+.timer-display {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+color: white;
+padding: 0 20px;
+}
+.timer-phase {
+font-size: 2.5rem;
+font-weight: 700;
+margin-bottom: 20px;
+text-transform: uppercase;
+letter-spacing: 2px;
+text-align: center;
+line-height: 1.2;
+max-width: 90%;
+}
+.timer-phase.breathing { color: #4ecdc4; }
+.timer-phase.hold { color: #ff9800; }
+.timer-phase.recovery { color: #90be6d; }
+.timer-phase.pause { color: #78909c; }
+.timer-phase.prep { color: #ffd54f; }
+.timer-phase.hot { color: #ff7043; }
+.timer-phase.cold { color: #42a5f5; }
+.breath-circle-container {
+width: 350px;
+height: 350px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 10px 0;
+position: relative;
+}
+.breath-circle {
+width: 150px;
+height: 150px;
+background: radial-gradient(circle at 30% 30%, rgba(78, 205, 196, 0.3), rgba(78, 205, 196, 0.1));
+border: 4px solid rgba(78, 205, 196, 0.5);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+font-size: 1.5rem;
+font-weight: 500;
+text-transform: uppercase;
+letter-spacing: 1px;
+box-shadow: 0 0 50px rgba(78, 205, 196, 0.3);
+will-change: transform;
+-webkit-backdrop-filter: blur(2px);
+backdrop-filter: blur(2px);
+text-align: center;
+padding: 0 10px;
+}
+.breath-circle.small-text {
+font-size: 1rem;
+line-height: 1.3;
+word-break: break-word;
+}
+@keyframes inhaleAnimation {
+0% { transform: scale(0.8); }
+100% { transform: scale(1.8); }
+}
+@keyframes exhaleAnimation {
+0% { transform: scale(1.8); }
+100% { transform: scale(0.8); }
+}
+.breath-circle.inhale-animation {
+animation: inhaleAnimation var(--inhale-duration) linear infinite;
+}
+.breath-circle.exhale-animation {
+animation: exhaleAnimation var(--exhale-duration) linear infinite;
+}
+.timer-count {
+font-size: 4rem;
+font-weight: 700;
+line-height: 1;
+margin: 20px 0 10px;
+text-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+.timer-stats {
+display: flex;
+gap: 20px;
+margin-bottom: 10px;
+flex-wrap: wrap;
+justify-content: center;
+}
+.timer-stat {
+font-size: 1.2rem;
+opacity: 0.9;
+color: rgba(255,255,255,0.9);
+background: rgba(255,255,255,0.1);
+padding: 8px 20px;
+border-radius: 30px;
+-webkit-backdrop-filter: blur(5px);
+backdrop-filter: blur(5px);
+white-space: nowrap;
+}
+.round-progress {
+width: 80%;
+height: 6px;
+background: rgba(255,255,255,0.2);
+border-radius: 3px;
+margin-top: 20px;
+overflow: hidden;
+}
+.round-progress-fill {
+height: 100%;
+background: #4ecdc4;
+border-radius: 3px;
+width: 0%;
+transition: width 0.1s linear;
+}
+.timer-controls {
+padding: 30px 20px;
+display: flex;
+gap: 15px;
+flex-wrap: wrap;
+justify-content: center;
+}
+.timer-btn {
+padding: 18px 25px;
+border: none;
+border-radius: 12px;
+font-size: 1.1rem;
+font-weight: 600;
+cursor: pointer;
+min-width: 140px;
+transition: all 0.2s;
+user-select: none;
+}
+.timer-btn:hover {
+transform: translateY(-2px);
+}
+.timer-btn:active {
+transform: translateY(0);
+}
+.timer-btn.pause {
+background: #ff9800;
+color: white;
+}
+.timer-btn.stop {
+background: #f44336;
+color: white;
+}
+.timer-btn.next {
+background: #4ecdc4;
+color: white;
+}
+.method-section {
+background: rgba(255,255,255,0.95);
+border-radius: 20px;
+padding: 25px;
+margin-bottom: 20px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.method-title {
+font-size: 1.4rem;
+font-weight: 700;
+color: #1e3a5f;
+margin-bottom: 20px;
+padding-bottom: 10px;
+border-bottom: 2px solid #bae6fd;
+}
+.method-block {
+margin-bottom: 25px;
+}
+.method-block h3 {
+color: #0369a1;
+margin-bottom: 12px;
+font-size: 1.1rem;
+}
+.method-block p, .method-block li {
+line-height: 1.8;
+color: #444;
+margin-bottom: 10px;
+}
+.method-block ul {
+margin-left: 20px;
+}
+.method-block strong {
+color: #1e3a5f;
+}
+.btn-reset {
+position: fixed;
+bottom: 20px;
+right: 20px;
+padding: 14px 28px;
+background: #f44336;
+color: white;
+border: none;
+border-radius: 30px;
+font-weight: 600;
+cursor: pointer;
+box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.btn-reset:hover {
+background: #d32f2f;
+}
+@media (max-width: 600px) {
+.params-grid {
+grid-template-columns: repeat(4, 1fr);
+gap: 4px;
+}
+.param-value {
+font-size: 0.9rem;
+}
+.timer-count {
+font-size: 3rem;
+}
+.breath-circle-container {
+width: 280px;
+height: 280px;
+}
+.breath-circle {
+width: 120px;
+height: 120px;
+font-size: 1.2rem;
+}
+.breath-circle.small-text {
+font-size: 0.85rem;
+}
+.timer-phase {
+font-size: 1.6rem;
+}
+.timer-stat {
+font-size: 1rem;
+padding: 6px 15px;
+}
+.timer-stats {
+gap: 10px;
+}
+.timer-controls {
+gap: 10px;
+}
+.timer-btn {
+padding: 15px 20px;
+min-width: 120px;
+font-size: 1rem;
+}
+.top-nav {
+gap: 8px;
+}
+.nav-btn {
+padding: 8px 16px;
+font-size: 0.8rem;
+}
+.day-status {
+gap: 4px;
+}
+.status-badge {
+padding: 4px 8px;
+font-size: 0.7rem;
+}
+.btn-row {
+gap: 8px;
+}
+.btn-start {
+font-size: 1rem;
+padding: 14px;
+}
+.btn-complete {
+font-size: 0.8rem;
+padding: 14px;
+}
+}
+.hidden {
+display: none !important;
+}
+.disabled {
+opacity: 0.5;
+pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧊 Метод Вим Хофа</h1>
+<p class="subtitle">Программа тренировок на 180 дней</p>
+<div class="progress-bar">
+<div class="progress-fill" id="progressBar"></div>
+</div>
+<div class="top-nav">
+<button class="nav-btn active" onclick="showSection('training', this)">📅 Тренировки</button>
+<button class="nav-btn" onclick="showSection('method', this)">📖 Методика</button>
+<button class="nav-btn reset" onclick="resetAll()">🔄 Сбросить</button>
+</div>
+<div id="training-section" class="section">
+<div class="safety-warning">
+⚠️ <strong>Внимание:</strong> Не выполняйте упражнения за рулём, в воде или в опасных ситуациях.
+Возможно головокружение. Делайте упражнения сидя или лёжа в безопасном месте.
+</div>
+<div class="phase-nav">
+<button class="nav-btn active" onclick="showPhase(1)">🌱 Начальный</button>
+<button class="nav-btn" onclick="showPhase(2)">🌿 Средний</button>
+<button class="nav-btn" onclick="showPhase(3)">❄️ Продвинутый</button>
+</div>
+<div class="phase active" id="phase1">
+<div class="stats" id="stats1"></div>
+<div class="info-card">
+<div class="info-title">🌱 Начальный этап (Дни 1-60)</div>
+<div class="info-text">Освоение базового дыхательного цикла. Задержки растут от раунда к раунду.</div>
+<div class="warning">⚠️ Делайте упражнения на пустой желудок. При головокружении сделайте паузу.</div>
+</div>
+<div id="list1"></div>
+</div>
+<div class="phase" id="phase2">
+<div class="stats" id="stats2"></div>
+<div class="info-card">
+<div class="info-title">🌿 Средний этап (Дни 61-120)</div>
+<div class="info-text">Увеличение количества раундов. Каждый раунд длиннее предыдущего.</div>
+<div class="warning">⚠️ Добавляем силовые упражнения между раундами. Слушайте своё тело.</div>
+</div>
+<div id="list2"></div>
+</div>
+<div class="phase" id="phase3">
+<div class="stats" id="stats3"></div>
+<div class="info-card">
+<div class="info-title">❄️ Продвинутый этап (Дни 121-180)</div>
+<div class="info-text">Максимальные задержки. Прогрессия 30-45-60-90+ секунд по раундам.</div>
+<div class="warning">⚠️ Продвинутый уровень. Будьте внимательны к сигналам организма.</div>
+</div>
+<div id="list3"></div>
+</div>
+</div>
+<div id="method-section" class="section" style="display: none;">
+<div class="method-section">
+<div class="method-title">📋 Метод Вим Хофа (WHM)</div>
+<div class="method-block">
+<h3>🧊 Три столпа метода</h3>
+<p><strong>1. Дыхание:</strong> Контролируемые дыхательные упражнения, которые насыщают организм кислородом и влияют на вегетативную нервную систему.</p>
+<p><strong>2. Холод:</strong> Адаптация к холоду через контрастный душ, холодные ванны и моржевание. Укрепляет иммунитет и улучшает кровообращение.</p>
+<p><strong>3. Настрой/Медитация:</strong> Развитие ментальной силы, концентрации и осознанности.</p>
+</div>
+<div class="method-block">
+<h3>🫁 Техника дыхания</h3>
+<p><strong>Цикл:</strong> 30-40 глубоких вдохов и выдохов → задержка дыхания на выдохе → глубокий вдох и задержка на 15 секунд.</p>
+<p><strong>Вдох:</strong> Глубокий, через нос или рот, живот поднимается, грудная клетка расширяется.</p>
+<p><strong>Выдох:</strong> Расслабленный, без напряжения, через рот.</p>
+<p><strong>Задержка:</strong> После выдоха задержите дыхание до первого позыва вдохнуть. С каждым раундом задержка увеличивается.</p>
+</div>
+<div class="method-block">
+<h3>🔬 Научные эффекты</h3>
+<ul>
+<li><strong>Иммунная система:</strong> Исследования показывают, что метод Вим Хофа может влиять на вегетативную нервную систему и подавлять воспалительные реакции.</li>
+<li><strong>Энергия и настроение:</strong> Увеличение уровня энергии, снижение стресса и тревожности.</li>
+<li><strong>Кровообращение:</strong> Улучшение микроциркуляции и адаптация к холоду.</li>
+<li><strong>Ментальная сила:</strong> Развитие силы воли и концентрации.</li>
+</ul>
+</div>
+<div class="method-block">
+<h3>💊 От чего помогает метод Вим Хофа</h3>
+<ul>
+<li><strong>Аутоиммунные заболевания:</strong> Ревматоидный артрит, псориаз, болезнь Крона (вспомогательная терапия)</li>
+<li><strong>Депрессия и тревожность:</strong> Улучшение психоэмоционального состояния</li>
+<li><strong>Мигрени и головные боли:</strong> Снижение частоты и интенсивности</li>
+<li><strong>Боли в спине и суставах:</strong> Противовоспалительный эффект</li>
+<li><strong>Астма и заболевания легких:</strong> Улучшение функции дыхания</li>
+<li><strong>Синдром хронической усталости:</strong> Повышение энергии и выносливости</li>
+<li><strong>Нарушения сна:</strong> Улучшение качества сна</li>
+<li><strong>Спортивные результаты:</strong> Повышение выносливости и восстановления</li>
+</ul>
+</div>
+<div class="method-block">
+<h3>⚠️ Противопоказания</h3>
+<p><strong>Абсолютные противопоказания:</strong></p>
+<ul>
+<li>Эпилепсия и судорожные расстройства</li>
+<li>Тяжелые сердечно-сосудистые заболевания (аритмия, недавний инфаркт)</li>
+<li>Беременность (особенно первый триместр)</li>
+<li>Тяжелая гипертония (неконтролируемое давление)</li>
+<li>Психотические расстройства</li>
+</ul>
+<p><strong>Относительные противопоказания (требуется консультация врача):</strong></p>
+<ul>
+<li>Диабет 1 типа</li>
+<li>Мигрени с аурой</li>
+<li>Болезнь Рейно</li>
+<li>Холодовая аллергия</li>
+<li>Детский возраст (до 12 лет)</li>
+</ul>
+<div class="warning" style="margin-top: 15px;">
+⚠️ <strong>Важно:</strong> Задержки дыхания могут вызвать потерю сознания. Никогда не делайте упражнения перед вождением или в воде (кроме специальных холодовых практик).
+</div>
+</div>
+<div class="method-block">
+<h3>📈 Принцип прогрессии</h3>
+<p><strong>Количество вдохов:</strong> постоянно для каждого этапа (30 → 35 → 40)</p>
+<p><strong>Задержки дыхания:</strong> увеличиваются в каждом раунде. Например: 1-й раунд: 30 сек, 2-й: 45 сек, 3-й: 60 сек, 4-й: 90 сек</p>
+<p><strong>Скорость дыхания:</strong> вдох 1.0 сек, выдох 1.5 сек</p>
+</div>
+<div class="method-block">
+<h3>📝 Важные правила</h3>
+<ul>
+<li>Всегда выполняйте дыхание сидя или лежа в безопасном месте</li>
+<li>Не задерживайте дыхание насильно — слушайте своё тело</li>
+<li>После задержки делайте восстановительный вдох и задерживайте на 15 секунд</li>
+<li>Начинайте холод с контрастного душа, постепенно увеличивая время</li>
+<li>При появлении головокружения или онемения — прекратите упражнение</li>
+</ul>
+</div>
+<div class="method-block">
+<h3>🔗 Источники</h3>
+<p><a href="https://www.wimhofmethod.com" target="_blank" rel="noopener noreferrer">wimhofmethod.com — Официальный сайт метода</a></p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/24573164/" target="_blank" rel="noopener noreferrer">PubMed — Исследование влияния на иммунную систему</a></p>
+<p><a href="https://www.healthline.com/health/wim-hof-method" target="_blank" rel="noopener noreferrer">Healthline — Обзор метода и исследований</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="timer-modal" id="timerModal">
+<div class="timer-header">
+<div class="timer-title" id="modalTitle">Дыхательная тренировка</div>
+<div class="timer-subtitle" id="timerDayInfo">День 1</div>
+</div>
+<div class="timer-display">
+<div class="timer-phase" id="timerPhase">ДЫХАНИЕ</div>
+<div class="breath-circle-container">
+<div class="breath-circle" id="breathCircle">ВДОХ</div>
+</div>
+<div class="timer-count" id="timerCount">1</div>
+<div class="timer-stats">
+<div class="timer-stat" id="timerRound">Раунд: 1/3</div>
+<div class="timer-stat" id="timerHoldTarget">Цель: 30с</div>
+</div>
+<div class="round-progress">
+<div class="round-progress-fill" id="roundProgress"></div>
+</div>
+</div>
+<div class="timer-controls">
+<button class="timer-btn pause" id="pauseBtn" onclick="togglePause()">⏸️ Пауза</button>
+<button class="timer-btn next" id="nextRoundBtn" onclick="nextRound()">⏭️ След. раунд</button>
+<button class="timer-btn stop" onclick="stopTimer()">⏹ Стоп</button>
+</div>
+</div>
+<script>
+// ===== DATA =====
+const data = [];
+// Phase 1: Beginner (Days 1-60)
+for (let d = 1; d <= 60; d++) {
+const week = Math.ceil(d / 7);
+let rounds = 3;
+let breaths = 30;
+let inhaleDuration = 1.0;
+let exhaleDuration = 1.5;
+let baseHold = 30 + (week - 1) * 3;
+let holdRound1 = Math.min(baseHold, 50);
+let holdRound2 = Math.min(baseHold + 10, 65);
+let holdRound3 = Math.min(baseHold + 20,80);
+let holdTargets = [holdRound1, holdRound2, holdRound3];
+let coldExposure = 30 + (week - 1) * 2;
+coldExposure = Math.min(coldExposure, 60);
+let hasHotPhase = week <= 4;
+let hotTime = 30;
+let coldTime = coldExposure;
+let prepTime = 10;
+let coldType = hasHotPhase ? "Контрастный душ" : "Холодный душ";
+let coldDesc = hasHotPhase ? "30 сек горячей / 30 сек холодной" : `${coldTime} сек холодной воды`;
+let tip = "";
+if (week <= 2) tip = "Дышите глубоко животом. Задержка: 30-45-60 сек. Не форсируйте.";
+else if (week <= 4) tip = "Увеличиваем темп дыхания. С каждым раундом задержка растет.";
+else tip = "Отличный прогресс! Задержки: " + holdRound1 + "-" + holdRound2 + "-" + holdRound3 + " сек.";
+data.push({
+day: d,
+phase: 1,
+rounds,
+breaths,
+inhaleDuration,
+exhaleDuration,
+holdTargets,
+coldType,
+coldTime,
+hotTime,
+hasHotPhase,
+prepTime,
+coldDesc,
+tip
+});
+}
+// Phase 2: Intermediate (Days 61-120)
+for (let d = 61; d <= 120; d++) {
+const week = Math.ceil((d - 60) / 7);
+let rounds = 4;
+let breaths = 35;
+let inhaleDuration = 1.0;
+let exhaleDuration = 1.5;
+let baseHold = 50 + (week - 1) * 4;
+let holdRound1 = Math.min(baseHold, 65);
+let holdRound2 = Math.min(baseHold + 10, 75);
+let holdRound3 = Math.min(baseHold + 20, 90);
+let holdRound4 = Math.min(baseHold + 30, 100);
+let holdTargets = [holdRound1, holdRound2, holdRound3, holdRound4];
+let coldTime = 60 + (week - 1) * 5;
+coldTime = Math.min(coldTime, 120);
+let strengthType = week % 2 === 0 ? "Приседания" : "Отжимания";
+let strengthCount = 15 + Math.floor(week / 2) * 5;
+let hasHotPhase = false;
+let hotTime = 0;
+let prepTime = 10;
+let tip = `Раунд 1: ${holdRound1}с, 2: ${holdRound2}с, 3: ${holdRound3}с, 4: ${holdRound4}с. Между раундами ${strengthCount} ${strengthType}.`;
+data.push({
+day: d,
+phase: 2,
+rounds,
+breaths,
+inhaleDuration,
+exhaleDuration,
+holdTargets,
+coldType: "Холодный душ",
+coldTime,
+hotTime,
+hasHotPhase,
+prepTime,
+coldDesc: `${coldTime} сек холодной воды`,
+strengthType,
+strengthCount,
+tip
+});
+}
+// Phase 3: Advanced (Days 121-180)
+for (let d = 121; d <= 180; d++) {
+const week = Math.ceil((d - 120) / 7);
+let rounds = week <= 6 ? 4 : 5;
+let breaths = 40;
+let inhaleDuration = 1.0;
+let exhaleDuration = 1.5;
+let baseHold = 70 + (week - 1) * 5;
+let holdTargets = [];
+const increments = [0, 20, 40, 60, 80];
+for (let r = 0; r < rounds; r++) {
+let hold = Math.min(baseHold + (increments[r] || 0), 180);
+holdTargets.push(hold);
+}
+let coldTime = 120 + (week - 1) * 15;
+coldTime = Math.min(coldTime, 300);
+let hasHotPhase = false;
+let hotTime = 0;
+let prepTime = 15;
+let coldType = coldTime <= 180 ? "Холодный душ" : "Холодная ванна/прорубь";
+let coldDesc = coldTime <= 180 ?
+`${coldTime} сек холодной воды` :
+`${Math.floor(coldTime / 60)} мин ${coldTime % 60} сек в холодной воде`;
+let holdText = holdTargets.map((h, i) => `${i+1}:${h}с`).join(' ');
+let tip = `Продвинутый уровень. Задержки: ${holdText}. Сохраняйте спокойствие.`;
+data.push({
+day: d,
+phase: 3,
+rounds,
+breaths,
+inhaleDuration,
+exhaleDuration,
+holdTargets,
+coldType,
+coldTime,
+hotTime,
+hasHotPhase,
+prepTime,
+coldDesc,
+tip
+});
+}
+// ===== STATE =====
+let completed = [];
+let currentTimer = null;
+let timerDay = null;
+let isPaused = false;
+let phaseStartTime = null;
+let animationFrame = null;
+let pausedElapsed = 0;
+let timerRunning = false;
+let currentRound = 1;
+let currentBreath = 1;
+let timerPhase = 'breathing';
+let currentHoldTarget = 0;
+let inhaleDuration = 1.0;
+let exhaleDuration = 1.5;
+let totalRounds = 3;
+let totalBreaths = 30;
+let holdTargets = [];
+let lastPhase = null;
+let timerMode = 'breathing';
+let showerPhases = [];
+let currentShowerPhase = 0;
+function escapeHtml(text) {
+if (typeof text !== 'string') return text;
+const div = document.createElement('div');
+div.textContent = text;
+return div.innerHTML;
+}
+function load() {
+try {
+const saved = localStorage.getItem('whm_progress_v2');
+if (saved) {
+const parsed = JSON.parse(saved);
+if (Array.isArray(parsed) && parsed.every(item =>
+Number.isInteger(item.day) &&
+item.day >= 1 && item.day <= 180 &&
+typeof item.training === 'boolean' &&
+typeof item.shower === 'boolean'
+)) {
+completed = parsed;
+} else {
+if (Array.isArray(parsed) && parsed.every(d => Number.isInteger(d))) {
+completed = parsed.map(d => ({ day: d, training: true, shower: true }));
+save();
+} else {
+completed = [];
+}
+}
+}
+} catch(e) {
+console.error('Error loading progress:', e);
+completed = [];
+}
+}
+function save() {
+try {
+localStorage.setItem('whm_progress_v2', JSON.stringify(completed));
+} catch(e) {
+console.error('Error saving progress:', e);
+}
+}
+function getDayStatus(day) {
+const record = completed.find(c => c.day === day);
+if (!record) return { training: false, shower: false, completed: false };
+const fullyCompleted = record.training && record.shower;
+return { ...record, completed: fullyCompleted };
+}
+function setDayStatus(day, type, value) {
+const idx = completed.findIndex(c => c.day === day);
+if (idx === -1) {
+completed.push({ day, training: type === 'training', shower: type === 'shower' });
+} else {
+completed[idx][type] = value;
+if (!completed[idx].training && !completed[idx].shower) {
+completed.splice(idx, 1);
+}
+}
+save();
+render();
+}
+function render() {
+[1, 2, 3].forEach(renderPhase);
+updateProgress();
+}
+function renderPhase(phaseNum) {
+const phaseData = data.filter(d => d.phase === phaseNum);
+const container = document.getElementById(`list${phaseNum}`);
+const stats = document.getElementById(`stats${phaseNum}`);
+const done = phaseData.filter(d => getDayStatus(d.day).completed).length;
+const total = phaseData.length;
+const percent = Math.round((done / total) * 100);
+stats.innerHTML = `
+<div class="stat-box"><div class="stat-value">${done}/${total}</div><div class="stat-label">Дней</div></div>
+<div class="stat-box"><div class="stat-value">${percent}%</div><div class="stat-label">Выполнено</div></div>
+<div class="stat-box"><div class="stat-value">${total}</div><div class="stat-label">Всего дней</div></div>
+`;
+container.innerHTML = phaseData.map(d => {
+const status = getDayStatus(d.day);
+const cardClass = status.completed ? 'completed' :
+status.training ? 'completed-training' :
+status.shower ? 'completed-shower' : '';
+// Определяем бейджи статуса
+let trainingBadgeClass = 'pending';
+let trainingBadgeText = '○ Трен';
+let showerBadgeClass = 'pending';
+let showerBadgeText = '○ Душ';
+if (status.training && status.shower) {
+trainingBadgeClass = 'done-full';
+trainingBadgeText = '✓ Трен';
+showerBadgeClass = 'done-full';
+showerBadgeText = '✓ Душ';
+} else {
+if (status.training) {
+trainingBadgeClass = 'done-training';
+trainingBadgeText = '✓ Трен';
+}
+if (status.shower) {
+showerBadgeClass = 'done-shower';
+showerBadgeText = '✓ Душ';
+}
+}
+const holdText = d.holdTargets.map((h, idx) => `${idx+1}:${h}с`).join(' | ');
+return `
+<div class="day-card ${cardClass}" id="day-${d.day}">
+<div class="day-header">
+<div class="day-title">День ${d.day}</div>
+<div class="day-status">
+<div class="status-badge ${trainingBadgeClass}">${trainingBadgeText}</div>
+<div class="status-badge ${showerBadgeClass}">${showerBadgeText}</div>
+</div>
+</div>
+<div class="day-body">
+<div class="exercise-icon">
+<div class="icon-box">🫁</div>
+<div class="exercise-name">Дыхание Вим Хофа</div>
+</div>
+<div class="params-grid">
+<div class="param">
+<div class="param-value breaths">${d.rounds}</div>
+<div class="param-label">Раундов</div>
+</div>
+<div class="param">
+<div class="param-value breaths">${d.breaths}</div>
+<div class="param-label">Вдохов</div>
+</div>
+<div class="param">
+<div class="param-value">${d.inhaleDuration.toFixed(1)}с</div>
+<div class="param-label">Вдох</div>
+</div>
+<div class="param">
+<div class="param-value">${d.exhaleDuration.toFixed(1)}с</div>
+<div class="param-label">Выдох</div>
+</div>
+</div>
+<div class="hold-breakdown">
+<strong>⏱ Задержки по раундам:</strong> ${escapeHtml(holdText)}
+</div>
+<div class="btn-row">
+<button class="btn-start" onclick="startTraining(${d.day})" ${status.training ? 'disabled' : ''}>
+${status.training ? '✅ Выполнено' : '▶️ Начать'}
+</button>
+${!status.training ? `
+<button class="btn-complete" onclick="manualCompleteTraining(${d.day})">
+✓
+</button>
+` : '<button class="btn-complete" disabled>✓</button>'}
+</div>
+<div class="exercise-icon" style="margin-top: 20px;">
+<div class="icon-box">❄️</div>
+<div class="exercise-name">${escapeHtml(d.coldType)}</div>
+</div>
+<div class="params-grid">
+<div class="param shower-param">
+<div class="param-value">${escapeHtml(d.coldDesc)}</div>
+<div class="param-label">Параметры душа</div>
+</div>
+</div>
+${d.strengthType ? `
+<div class="exercise-icon" style="margin-top: 10px;">
+<div class="icon-box">💪</div>
+<div class="exercise-name">Силовые упражнения</div>
+</div>
+<div class="params-grid">
+<div class="param">
+<div class="param-value">${d.strengthCount}</div>
+<div class="param-label">${escapeHtml(d.strengthType)}</div>
+</div>
+</div>
+` : ''}
+<div class="btn-row">
+<button class="btn-start cold" onclick="startShower(${d.day})" ${status.shower ? 'disabled' : ''}>
+${status.shower ? '✅ Выполнен' : '🚿 Начать'}
+</button>
+${!status.shower ? `
+<button class="btn-complete" onclick="manualCompleteShower(${d.day})">
+✓
+</button>
+` : '<button class="btn-complete" disabled>✓</button>'}
+</div>
+<div class="tip">
+<div class="tip-title">💡 Совет дня</div>
+<div class="tip-text">${escapeHtml(d.tip)}</div>
+</div>
+</div>
+</div>
+`;
+}).join('');
+}
+function manualCompleteTraining(day) {
+if (confirm('Отметить тренировку выполненной вручную?')) {
+setDayStatus(day, 'training', true);
+}
+}
+function manualCompleteShower(day) {
+if (confirm('Отметить душ выполненным вручную?')) {
+setDayStatus(day, 'shower', true);
+}
+}
+function updateProgress() {
+const fullyCompleted = completed.filter(c => c.training && c.shower).length;
+const pct = (fullyCompleted / 180) * 100;
+document.getElementById('progressBar').style.width = pct + '%';
+}
+function showPhase(n) {
+document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+document.querySelectorAll('.phase-nav .nav-btn').forEach(b => b.classList.remove('active'));
+document.getElementById(`phase${n}`).classList.add('active');
+document.querySelectorAll('.phase-nav .nav-btn')[n-1].classList.add('active');
+}
+function showSection(section, btn) {
+document.querySelectorAll('.top-nav .nav-btn').forEach(b => {
+if (!b.classList.contains('reset')) b.classList.remove('active');
+});
+btn.classList.add('active');
+if (section === 'training') {
+document.getElementById('training-section').style.display = 'block';
+document.getElementById('method-section').style.display = 'none';
+} else {
+document.getElementById('training-section').style.display = 'none';
+document.getElementById('method-section').style.display = 'block';
+}
+}
+function resetAll() {
+if (confirm('Сбросить весь прогресс? Это действие нельзя отменить.')) {
+completed = [];
+save();
+render();
+}
+}
+function startShower(day) {
+if (timerRunning) return;
+const dayData = data.find(d => d.day === day);
+if (!dayData) return;
+timerRunning = true;
+timerMode = 'shower';
+timerDay = day;
+isPaused = false;
+pausedElapsed = 0;
+showerPhases = [];
+showerPhases.push({
+name: 'prep',
+displayName: 'ПОДГОТОВКА',
+duration: dayData.prepTime,
+color: '#ffd54f'
+});
+if (dayData.hasHotPhase) {
+showerPhases.push({
+name: 'hot',
+displayName: 'ГОРЯЧИЙ ДУШ',
+duration: dayData.hotTime,
+color: '#ff7043'
+});
+}
+showerPhases.push({
+name: 'cold',
+displayName: 'ХОЛОДНЫЙ ДУШ',
+duration: dayData.coldTime,
+color: '#42a5f5'
+});
+currentShowerPhase = 0;
+document.getElementById('modalTitle').textContent = 'Душ';
+document.getElementById('timerDayInfo').textContent = `День ${day}`;
+document.getElementById('nextRoundBtn').style.display = 'none';
+const modal = document.getElementById('timerModal');
+modal.classList.add('active');
+const circle = document.getElementById('breathCircle');
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = showerPhases[0].color;
+circle.style.boxShadow = `0 0 50px ${showerPhases[0].color}40`;
+phaseStartTime = Date.now();
+runShowerTimer();
+}
+function runShowerTimer() {
+if (isPaused) return;
+function updateFrame() {
+if (isPaused || timerMode !== 'shower') return;
+const now = Date.now();
+const elapsed = ((now - phaseStartTime) / 1000) + pausedElapsed;
+const currentPhase = showerPhases[currentShowerPhase];
+const remaining = Math.max(0, currentPhase.duration - elapsed);
+const phaseEl = document.getElementById('timerPhase');
+phaseEl.textContent = currentPhase.displayName;
+phaseEl.className = 'timer-phase ' + currentPhase.name;
+document.getElementById('timerCount').textContent = Math.ceil(remaining);
+document.getElementById('timerRound').textContent = `Фаза: ${currentShowerPhase + 1}/${showerPhases.length}`;
+document.getElementById('timerHoldTarget').textContent = `Длительность: ${currentPhase.duration}с`;
+const progress = (remaining / currentPhase.duration) * 100;
+const progressBar = document.getElementById('roundProgress');
+progressBar.style.width = Math.max(0, Math.min(progress, 100)) + '%';
+progressBar.style.background = currentPhase.color;
+const circle = document.getElementById('breathCircle');
+circle.textContent = Math.ceil(remaining) + ' сек';
+circle.style.borderColor = currentPhase.color;
+if (remaining <= 0) {
+currentShowerPhase++;
+if (currentShowerPhase >= showerPhases.length) {
+finishShower();
+return;
+}
+phaseStartTime = Date.now();
+pausedElapsed = 0;
+}
+animationFrame = requestAnimationFrame(updateFrame);
+}
+animationFrame = requestAnimationFrame(updateFrame);
+}
+function finishShower() {
+const completedDay = timerDay;
+stopTimer();
+if (completedDay) {
+setDayStatus(completedDay, 'shower', true);
+setTimeout(() => {
+alert(`✅ Душ дня ${completedDay} завершен!`);
+}, 100);
+}
+}
+function startTraining(day) {
+if (timerRunning) return;
+const dayData = data.find(d => d.day === day);
+if (!dayData) return;
+timerRunning = true;
+timerMode = 'breathing';
+timerDay = day;
+currentRound = 1;
+currentBreath = 1;
+timerPhase = 'breathing';
+totalRounds = dayData.rounds;
+totalBreaths = dayData.breaths;
+inhaleDuration = dayData.inhaleDuration;
+exhaleDuration = dayData.exhaleDuration;
+holdTargets = dayData.holdTargets;
+isPaused = false;
+pausedElapsed = 0;
+lastPhase = null;
+document.getElementById('modalTitle').textContent = 'Дыхательная тренировка';
+document.getElementById('pauseBtn').textContent = '⏸️ Пауза';
+document.getElementById('nextRoundBtn').style.display = 'block';
+const modal = document.getElementById('timerModal');
+document.getElementById('timerDayInfo').textContent = `День ${day}`;
+modal.classList.add('active');
+const circle = document.getElementById('breathCircle');
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = 'rgba(78, 205, 196, 0.5)';
+circle.style.boxShadow = '0 0 50px rgba(78, 205, 196, 0.3)';
+phaseStartTime = Date.now();
+runBreathingTimer();
+}
+function runBreathingTimer() {
+if (isPaused) return;
+function updateFrame() {
+if (isPaused || timerMode !== 'breathing') return;
+const now = Date.now();
+const elapsed = ((now - phaseStartTime) / 1000) + pausedElapsed;
+const circle = document.getElementById('breathCircle');
+if (timerPhase === 'breathing') {
+const totalCycleTime = inhaleDuration + exhaleDuration;
+const breathCycle = Math.floor(elapsed / totalCycleTime) + 1;
+if (breathCycle > totalBreaths) {
+timerPhase = 'hold';
+currentHoldTarget = holdTargets[currentRound - 1];
+phaseStartTime = now;
+pausedElapsed = 0;
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = '#ff9800';
+circle.style.boxShadow = '0 0 50px rgba(255, 152, 0, 0.3)';
+updateDisplay();
+animationFrame = requestAnimationFrame(updateFrame);
+return;
+}
+const phaseInCycle = elapsed % totalCycleTime;
+const isInhale = phaseInCycle < inhaleDuration;
+const newPhase = isInhale ? 'inhale' : 'exhale';
+if (lastPhase !== newPhase) {
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.setProperty('--inhale-duration', inhaleDuration + 's');
+circle.style.setProperty('--exhale-duration', exhaleDuration + 's');
+if (isInhale) {
+circle.classList.add('inhale-animation');
+circle.textContent = 'ВДОХ';
+circle.style.borderColor = '#4ecdc4';
+} else {
+circle.classList.add('exhale-animation');
+circle.textContent = 'ВЫДОХ';
+circle.style.borderColor = '#45b7d1';
+}
+lastPhase = newPhase;
+}
+if (breathCycle !== currentBreath) {
+currentBreath = breathCycle;
+}
+} else if (timerPhase === 'hold') {
+const holdTime = elapsed;
+if (holdTime >= currentHoldTarget) {
+timerPhase = 'recovery';
+phaseStartTime = now;
+pausedElapsed = 0;
+circle.classList.remove('inhale-animation', 'exhale-animation');
+circle.classList.add('small-text');
+circle.textContent = 'ВДОХ ЗАДЕРЖКА\n15 сек';
+circle.style.borderColor = '#90be6d';
+circle.style.boxShadow = '0 0 50px rgba(144, 190, 109, 0.3)';
+updateDisplay();
+animationFrame = requestAnimationFrame(updateFrame);
+return;
+}
+circle.textContent = 'ЗАДЕРЖКА';
+} else if (timerPhase === 'recovery') {
+const recoveryTime = elapsed;
+if (recoveryTime >= 15) {
+timerPhase = 'pause';
+phaseStartTime = now;
+pausedElapsed = 0;
+circle.classList.remove('inhale-animation', 'exhale-animation');
+circle.classList.add('small-text');
+circle.textContent = 'МЕДЛЕННЫЙ\nВЫДОХ';
+circle.style.borderColor = '#78909c';
+circle.style.boxShadow = '0 0 50px rgba(120, 144, 156, 0.3)';
+updateDisplay();
+animationFrame = requestAnimationFrame(updateFrame);
+return;
+}
+circle.textContent = 'ВДОХ-ЗАДЕРЖКА';
+} else if (timerPhase === 'pause') {
+const pauseTime = elapsed;
+if (pauseTime >= 5) {
+currentRound++;
+if (currentRound > totalRounds) {
+finishTraining();
+return;
+}
+timerPhase = 'breathing';
+currentBreath = 1;
+phaseStartTime = now;
+pausedElapsed = 0;
+lastPhase = null;
+circle.classList.remove('small-text');
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = 'rgba(78, 205, 196, 0.5)';
+circle.style.boxShadow = '0 0 50px rgba(78, 205, 196, 0.3)';
+updateDisplay();
+animationFrame = requestAnimationFrame(updateFrame);
+return;
+}
+circle.textContent = 'МЕДЛЕННЫЙ\nВЫДОХ';
+}
+updateDisplay();
+animationFrame = requestAnimationFrame(updateFrame);
+}
+animationFrame = requestAnimationFrame(updateFrame);
+}
+function updateDisplay() {
+const now = Date.now();
+const elapsed = ((now - phaseStartTime) / 1000) + pausedElapsed;
+const phaseNames = {
+'breathing': { text: 'ДЫХАНИЕ', class: 'breathing' },
+'hold': { text: 'ЗАДЕРЖКА', class: 'hold' },
+'recovery': { text: 'ВДОХ-ЗАДЕРЖКА\n15 секунд', class: 'recovery' },
+'pause': { text: 'МЕДЛЕННЫЙ\nВЫДОХ', class: 'pause' }
+};
+const phaseInfo = phaseNames[timerPhase];
+const phaseEl = document.getElementById('timerPhase');
+phaseEl.textContent = phaseInfo.text;
+phaseEl.className = 'timer-phase ' + phaseInfo.class;
+if (timerPhase === 'breathing') {
+document.getElementById('timerCount').textContent = currentBreath;
+const breathProgress = (currentBreath / totalBreaths) * 100;
+const progressBar = document.getElementById('roundProgress');
+progressBar.style.width = breathProgress + '%';
+progressBar.style.background = '#4ecdc4';
+} else if (timerPhase === 'hold') {
+const secondsLeft = Math.max(0, Math.ceil(currentHoldTarget - elapsed));
+document.getElementById('timerCount').textContent = secondsLeft;
+const progress = ((currentHoldTarget - elapsed) / currentHoldTarget) * 100;
+const progressBar = document.getElementById('roundProgress');
+progressBar.style.width = Math.max(0, Math.min(progress, 100)) + '%';
+progressBar.style.background = '#ff9800';
+} else if (timerPhase === 'recovery') {
+const secondsLeft = Math.max(0, Math.ceil(15 - elapsed));
+document.getElementById('timerCount').textContent = secondsLeft;
+const progress = (elapsed / 15) * 100;
+const progressBar = document.getElementById('roundProgress');
+progressBar.style.width = Math.min(progress, 100) + '%';
+progressBar.style.background = '#90be6d';
+} else if (timerPhase === 'pause') {
+const secondsLeft = Math.max(0, Math.ceil(5 - elapsed));
+document.getElementById('timerCount').textContent = secondsLeft;
+const progress = (elapsed / 5) * 100;
+const progressBar = document.getElementById('roundProgress');
+progressBar.style.width = Math.min(progress, 100) + '%';
+progressBar.style.background = '#78909c';
+}
+document.getElementById('timerRound').textContent = `Раунд: ${currentRound}/${totalRounds}`;
+if (timerPhase === 'hold') {
+document.getElementById('timerHoldTarget').textContent = `Цель: ${currentHoldTarget}с`;
+} else {
+document.getElementById('timerHoldTarget').textContent = `Цель: ${holdTargets[currentRound-1]}с`;
+}
+}
+function togglePause() {
+if (!timerRunning) return;
+if (!isPaused) {
+isPaused = true;
+if (animationFrame) {
+cancelAnimationFrame(animationFrame);
+animationFrame = null;
+}
+const now = Date.now();
+pausedElapsed += (now - phaseStartTime) / 1000;
+document.getElementById('pauseBtn').textContent = '▶️ Продолжить';
+const circle = document.getElementById('breathCircle');
+circle.style.animationPlayState = 'paused';
+} else {
+isPaused = false;
+phaseStartTime = Date.now();
+document.getElementById('pauseBtn').textContent = '⏸️ Пауза';
+const circle = document.getElementById('breathCircle');
+circle.style.animationPlayState = 'running';
+if (timerMode === 'breathing') {
+runBreathingTimer();
+} else {
+runShowerTimer();
+}
+}
+}
+function nextRound() {
+const btn = document.getElementById('nextRoundBtn');
+if (btn.classList.contains('disabled')) return;
+btn.classList.add('disabled');
+setTimeout(() => btn.classList.remove('disabled'), 500);
+if (timerMode !== 'breathing' || !timerRunning) return;
+if (animationFrame) {
+cancelAnimationFrame(animationFrame);
+animationFrame = null;
+}
+if (currentRound >= totalRounds) {
+finishTraining();
+return;
+}
+currentRound++;
+timerPhase = 'breathing';
+currentBreath = 1;
+phaseStartTime = Date.now();
+pausedElapsed = 0;
+lastPhase = null;
+const circle = document.getElementById('breathCircle');
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = 'rgba(78, 205, 196, 0.5)';
+updateDisplay();
+runBreathingTimer();
+}
+function stopTimer() {
+if (animationFrame) {
+cancelAnimationFrame(animationFrame);
+animationFrame = null;
+}
+timerRunning = false;
+isPaused = false;
+pausedElapsed = 0;
+document.getElementById('pauseBtn').textContent = '⏸️ Пауза';
+document.getElementById('nextRoundBtn').style.display = 'block';
+const circle = document.getElementById('breathCircle');
+circle.classList.remove('inhale-animation', 'exhale-animation', 'small-text');
+circle.style.animationPlayState = 'running';
+circle.style.removeProperty('--inhale-duration');
+circle.style.removeProperty('--exhale-duration');
+circle.style.borderColor = 'rgba(78, 205, 196, 0.5)';
+circle.style.boxShadow = '0 0 50px rgba(78, 205, 196, 0.3)';
+document.getElementById('timerModal').classList.remove('active');
+timerDay = null;
+timerMode = null;
+}
+function finishTraining() {
+const completedDay = timerDay;
+stopTimer();
+if (completedDay) {
+setDayStatus(completedDay, 'training', true);
+setTimeout(() => {
+alert(`✅ Тренировка дня ${completedDay} завершена!`);
+}, 100);
+}
+}
+window.addEventListener('beforeunload', (e) => {
+if (timerRunning && document.getElementById('timerModal').classList.contains('active')) {
+e.preventDefault();
+e.returnValue = 'Тренировка в процессе. Вы уверены, что хотите уйти?';
+}
+});
+load();
+render();
+</script>
+</body>
+</html>
